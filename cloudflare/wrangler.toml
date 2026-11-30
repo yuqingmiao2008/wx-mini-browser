@@ -1,0 +1,13 @@
+name = "wx-mini-browser"
+main = "src/worker.mjs"
+compatibility_date = "2026-11-01"
+
+# 部署步骤见 README.md
+# secrets:
+#   wrangler secret put CF_API_TOKEN
+#   wrangler secret put SHARED_KEY
+[vars]
+CF_ACCOUNT_ID = "换成你的 account id"
+
+[observability]
+enabled = true

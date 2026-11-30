@@ -74,6 +74,19 @@
   </view>
 
   <view class="sec">
+    <view class="sec-t">Cloudflare Worker（无头浏览器渲染，优先于上面两项）</view>
+    <view class="srow">
+      <text>Worker 地址</text>
+      <input class="sin" value="{{cfEndpoint}}" data-f="cfEndpoint" bindinput="field" placeholder="https://xxx.workers.dev" placeholder-class="ph" />
+    </view>
+    <view class="srow">
+      <text>访问密钥</text>
+      <input class="sin" password value="{{cfKey}}" data-f="cfKey" bindinput="field" placeholder="SHARED_KEY" placeholder-class="ph" />
+    </view>
+    <view class="hint">Worker 用 Browser Run 跑真实 Chromium，能渲染 JS 站点；每页约 5–10 秒，按浏览器时长计费。国内访问 workers.dev 常被 DNS 污染，建议绑自定义域名。</view>
+  </view>
+
+  <view class="sec">
     <view class="sec-t">数据</view>
     <view class="srow danger" bindtap="clearData">
       <text>清除全部数据</text>

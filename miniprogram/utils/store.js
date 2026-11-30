@@ -12,6 +12,8 @@ const DEFAULTS = {
   scripts: '',
   apiBase: '',
   cloudEnv: '',
+  cfEndpoint: '',
+  cfKey: '',
   webview: false,
 };
 

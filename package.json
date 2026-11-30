@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server/index.js",
     "sync": "node tools/sync.js",
-    "test": "node --test test/engine.test.js",
+    "build:cf": "node tools/build-cf.js",
+    "test": "node --test test/engine.test.js test/cf-worker.test.js",
     "check": "node tools/check-static.js",
     "probe": "node test/probe.js"
   },

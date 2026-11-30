@@ -14,6 +14,8 @@ jobs:
           node-version: 20
       - name: 引擎单测
         run: node --test test/engine.test.js
+      - name: Cloudflare Worker 单测
+        run: node tools/build-cf.js && node --test test/cf-worker.test.js
       - name: 小程序静态校验
         run: node tools/check-static.js
       - name: 云函数可加载

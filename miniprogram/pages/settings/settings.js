@@ -16,6 +16,8 @@ Page({
     scripts: '',
     apiBase: '',
     cloudEnv: '',
+    cfEndpoint: '',
+    cfKey: '',
     webview: false,
     testing: false,
     version: '1.0.0',
@@ -36,6 +38,8 @@ Page({
       scripts: s.scripts || '',
       apiBase: s.apiBase || '',
       cloudEnv: s.cloudEnv || '',
+      cfEndpoint: s.cfEndpoint || '',
+      cfKey: s.cfKey || '',
       webview: !!s.webview,
     });
     this.timer = setTimeout(() => this.setData({ dark: store.getSettings().theme !== 'light' }), 50);
@@ -96,6 +100,8 @@ Page({
       scripts: this.data.scripts,
       apiBase: (this.data.apiBase || '').trim(),
       cloudEnv: (this.data.cloudEnv || '').trim(),
+      cfEndpoint: (this.data.cfEndpoint || '').trim(),
+      cfKey: (this.data.cfKey || '').trim(),
       theme: this.data.theme,
       webview: !!this.data.webview,
     });

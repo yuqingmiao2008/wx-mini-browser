@@ -75,6 +75,21 @@ node server/index.js          # 默认 127.0.0.1:8088
 
 `server/public/index.html` 是一套等价的前端（同一套 API），可以直接扔到任意静态托管 + 反代后面。
 
+### 方式 D：Cloudflare Worker + Browser Run（真 Chromium，能吃 JS 站点）
+
+小程序设置里填 Worker 地址和密钥即可，后端代码在 `cloudflare/`：
+
+```bash
+cd cloudflare
+wrangler secret put CF_API_TOKEN   # 权限 Browser Run - Edit
+wrangler secret put SHARED_KEY
+wrangler deploy
+```
+
+它能渲染 SPA、等懒加载、跑真脚本，代价是每页 5–10 秒和浏览器时长计费（Free 10 分钟/天，Paid $5 含 10 小时/月）。
+国内实测 `*.workers.dev` DNS 被污染、CF 边缘首字节 3–8 秒，**必须绑自定义域名**，并优先考虑「境内入口 + CF 渲染」的混合架构。
+细节、成本、缓存和 Puppeteer 进阶见 [cloudflare/README.md](cloudflare/README.md)。
+
 ### 可选：web-view 直连
 
 设置里打开「web-view 直连」后，浏览页菜单会出现「内核直连」。前提：
