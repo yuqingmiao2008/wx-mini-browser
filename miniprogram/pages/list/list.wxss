@@ -1,0 +1,26 @@
+.head {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bar); border-bottom: 1rpx solid var(--line);
+  padding: 10rpx 18rpx 0;
+}
+.htitle { flex: 1; font-size: 32rpx; font-weight: 600; color: var(--fg); }
+.tabs { display: flex; gap: 30rpx; padding: 18rpx 6rpx 4rpx; }
+.tab {
+  font-size: 27rpx; color: var(--dim);
+  padding-bottom: 14rpx; border-bottom: 3rpx solid transparent;
+}
+.tab.on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+
+.items { padding: 10rpx 20rpx 60rpx; }
+.item {
+  display: flex; align-items: center;
+  border-bottom: 1rpx solid var(--line);
+}
+.body { flex: 1; min-width: 0; padding: 24rpx 6rpx; }
+.item-on { background: var(--card); }
+.it {
+  font-size: 28rpx; color: var(--fg);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.is { font-size: 22rpx; color: var(--dim); margin-top: 6rpx; }
+.del { width: 60rpx; text-align: center; color: var(--dim); font-size: 26rpx; }

@@ -1,0 +1,26 @@
+{
+  "appid": "touristappid",
+  "projectname": "wx-mini-browser",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "minified": true,
+    "postcss": true,
+    "urlCheck": false,
+    "checkSiteMap": false,
+    "uploadWithSourceMap": true
+  },
+  "libVersion": "3.7.12",
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "test" },
+      { "type": "folder", "value": "server" },
+      { "type": "folder", "value": "tools" },
+      { "type": "folder", "value": "node_modules" }
+    ]
+  },
+  "condition": {}
+}

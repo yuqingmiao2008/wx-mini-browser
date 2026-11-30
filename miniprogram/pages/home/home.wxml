@@ -1,0 +1,43 @@
+<view class="page {{dark ? 'dark' : 'light'}}">
+  <view class="topbar" style="padding-top:{{statusBar + 6}}px">
+    <view class="row">
+      <view class="addr">
+        <input
+          value="{{input}}"
+          placeholder="搜索或输入网址"
+          placeholder-class="ph"
+          confirm-type="go"
+          bindinput="onInput"
+          bindconfirm="go"
+          focus="{{autofocus}}" />
+        <view class="go" bindtap="go">前往</view>
+      </view>
+      <view class="btn" bindtap="openMenu">⋯</view>
+    </view>
+  </view>
+
+  <view class="hero">
+    <view class="logo">小浏览器</view>
+    <view class="sub">网页秒开 · 阅读模式 · 无广告 · 免安装</view>
+  </view>
+
+  <view class="quick">
+    <view class="q" wx:for="{{quick}}" wx:key="url" data-url="{{item.url}}" bindtap="quickTap" hover-class="q-on">
+      <view class="qi">{{item.icon}}</view>
+      <view class="qn">{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="section" wx:if="{{recent.length}}">最近访问</view>
+  <view class="items">
+    <view class="item" wx:for="{{recent}}" wx:key="url" data-url="{{item.url}}" bindtap="openRecent" hover-class="item-on">
+      <view class="it">{{item.title}}</view>
+      <view class="is">{{item.host}} · {{item.time}}</view>
+    </view>
+  </view>
+
+  <view class="foot">
+    <view>粘贴剪贴板 <text class="lnk" bindtap="paste">填入网址</text></view>
+    <view class="tip">服务端抓取渲染，不依赖 web-view</view>
+  </view>
+</view>

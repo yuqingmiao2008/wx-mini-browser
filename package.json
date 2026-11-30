@@ -1,0 +1,14 @@
+{
+  "name": "wx-mini-browser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "微信小程序里的服务端渲染浏览器：搜索框、阅读模式、书签历史、ABP 过滤、油猴脚本",
+  "scripts": {
+    "start": "node server/index.js",
+    "sync": "node tools/sync.js",
+    "test": "node --test test/engine.test.js",
+    "check": "node tools/check-static.js",
+    "probe": "node test/probe.js"
+  },
+  "license": "MIT"
+}

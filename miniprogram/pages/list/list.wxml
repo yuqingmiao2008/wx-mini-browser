@@ -1,0 +1,26 @@
+<view class="page {{dark ? 'dark' : 'light'}}">
+  <view class="head" style="padding-top:{{statusBar + 4}}px">
+    <view class="row">
+      <view class="btn" bindtap="back">‹</view>
+      <view class="htitle">书签与历史</view>
+      <view class="btn" bindtap="clear">清</view>
+    </view>
+    <view class="tabs">
+      <view class="tab {{tab === 'history' ? 'on' : ''}}" data-tab="history" bindtap="switchTab">历史 {{counts.history}}</view>
+      <view class="tab {{tab === 'bookmark' ? 'on' : ''}}" data-tab="bookmark" bindtap="switchTab">书签 {{counts.bookmark}}</view>
+    </view>
+  </view>
+
+  <view class="items">
+    <view class="item" wx:for="{{items}}" wx:key="url">
+      <view class="body" data-url="{{item.url}}" bindtap="open" hover-class="item-on">
+        <view class="it">{{item.title}}</view>
+        <view class="is">{{item.host}} · {{item.time}}</view>
+      </view>
+      <view class="del" data-url="{{item.url}}" catchtap="del">✕</view>
+    </view>
+    <view class="empty" wx:if="{{!items.length}}">
+      {{tab === 'history' ? '还没有浏览记录' : '还没有收藏'}}
+    </view>
+  </view>
+</view>

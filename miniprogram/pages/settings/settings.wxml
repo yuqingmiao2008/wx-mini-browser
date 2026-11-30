@@ -1,0 +1,91 @@
+<view class="page {{dark ? 'dark' : 'light'}}">
+  <view class="head" style="padding-top:{{statusBar + 4}}px">
+    <view class="row">
+      <view class="btn" bindtap="back">‹</view>
+      <view class="htitle">设置</view>
+      <view class="btn" bindtap="save">存</view>
+    </view>
+  </view>
+
+  <view class="sec">
+    <view class="sec-t">显示</view>
+    <view class="srow" bindtap="toggleTheme">
+      <text>深色模式</text>
+      <text class="sv">{{theme === 'dark' ? '开' : '关'}}</text>
+    </view>
+  </view>
+
+  <view class="sec">
+    <view class="sec-t">抓取</view>
+    <view class="srow" bindtap="pickUA">
+      <text>User-Agent</text>
+      <text class="sv">{{uaName}}</text>
+    </view>
+    <view class="srow" bindtap="pickEngine">
+      <text>默认搜索引擎</text>
+      <text class="sv">{{engineName}}</text>
+    </view>
+    <view class="srow" bindtap="toggleWebview">
+      <text>web-view 直连</text>
+      <text class="sv">{{webview ? '开' : '关'}}</text>
+    </view>
+    <view class="hint">直连用微信内置内核加载原网页，仅限非个人主体小程序 + 已备案业务域名；开启前请先在小程序后台配置业务域名，否则页面会拦截。</view>
+  </view>
+
+  <view class="sec">
+    <view class="sec-t">广告过滤规则（Adblock Plus 语法，一行一条）</view>
+    <textarea
+      class="ta"
+      value="{{abp}}"
+      data-f="abp"
+      bindinput="field"
+      placeholder="||doubleclick.net^&#10;example.com##.ad-banner&#10;@@||example.com/ads/allow^"
+      placeholder-class="ph"
+      maxlength="60000"
+      auto-height />
+  </view>
+
+  <view class="sec">
+    <view class="sec-t">油猴脚本（服务端 GM 子集，多条用 // ==UserScript== 分隔）</view>
+    <textarea
+      class="ta tall"
+      value="{{scripts}}"
+      data-f="scripts"
+      bindinput="field"
+      placeholder="// 例：删除付费墙遮罩&#10;document.querySelectorAll('.paywall').forEach(function (e) { e.remove(); });"
+      placeholder-class="ph"
+      maxlength="60000" />
+  </view>
+
+  <view class="sec">
+    <view class="sec-t">后端</view>
+    <view class="srow">
+      <text>自托管接口</text>
+      <input class="sin" value="{{apiBase}}" data-f="apiBase" bindinput="field" placeholder="留空则用云开发" placeholder-class="ph" />
+    </view>
+    <view class="srow">
+      <text>云开发环境 ID</text>
+      <input class="sin" value="{{cloudEnv}}" data-f="cloudEnv" bindinput="field" placeholder="留空用默认环境" placeholder-class="ph" />
+    </view>
+    <view class="srow" bindtap="test">
+      <text>测试后端连通性</text>
+      <text class="sv">{{testing ? '测试中…' : '运行'}}</text>
+    </view>
+  </view>
+
+  <view class="sec">
+    <view class="sec-t">数据</view>
+    <view class="srow danger" bindtap="clearData">
+      <text>清除全部数据</text>
+      <text class="sv">书签 / 历史 / 设置</text>
+    </view>
+  </view>
+
+  <view class="btnbar">
+    <view class="savebtn" bindtap="save">保存设置</view>
+  </view>
+
+  <view class="ver">
+    小浏览器 v{{version}} · 原生小程序渲染 · 不依赖 web-view
+  </view>
+</view>

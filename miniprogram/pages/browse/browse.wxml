@@ -1,0 +1,144 @@
+<template name="segs">
+  <text
+    wx:for="{{segs}}"
+    wx:for-item="s"
+    wx:key="k"
+    class="{{s.href ? 'lnk' : ''}}"
+    data-href="{{s.href}}"
+    bindtap="onSeg">{{s.x}}</text>
+</template>
+
+<view class="page {{dark ? 'dark' : 'light'}}">
+  <view class="top" style="padding-top:{{statusBar + 4}}px">
+    <view class="row">
+      <view class="btn" bindtap="back">‹</view>
+      <view class="addr" bindtap="startEdit">
+        <input
+          wx:if="{{editing}}"
+          value="{{input}}"
+          focus="{{editing}}"
+          confirm-type="go"
+          placeholder="搜索或输入网址"
+          placeholder-class="ph"
+          bindinput="onInput"
+          bindconfirm="confirmEdit"
+          bindblur="endEdit" />
+        <view wx:else class="urltext">{{displayUrl || '搜索或输入网址'}}</view>
+        <view class="go" wx:if="{{!editing}}" catchtap="reload">↻</view>
+      </view>
+      <view class="btn" bindtap="openMenu">⋯</view>
+    </view>
+    <view class="bar" wx:if="{{loading}}"><view class="bar-in"></view></view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">
+    <view class="spin"></view>
+    <view class="eq">正在抓取并排版…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="errbox">
+    <view class="erricon">😵</view>
+    <view class="errmsg">{{error}}</view>
+    <view class="errurl">{{input}}</view>
+    <view class="errbtns">
+      <view class="ebtn" bindtap="reload">重试</view>
+      <view class="ebtn" bindtap="toggleMode">换{{mode === 'reader' ? '原文' : '阅读'}}模式</view>
+    </view>
+    <view class="errhint">可尝试：切换桌面 UA、改用其他搜索引擎，或确认云函数已部署</view>
+  </view>
+
+  <block wx:else>
+    <view class="article">
+      <view class="title">{{doc.title}}</view>
+      <view class="meta">
+        <text class="site">{{doc.siteName}}</text>
+        <text>{{stats}}</text>
+        <text wx:if="{{doc.filter.abp}}" class="ok">已过滤 {{doc.filter.abp.removed + doc.filter.abp.hidden}}</text>
+      </view>
+
+      <block wx:for="{{blocks}}" wx:key="k">
+        <view wx:if="{{item.t === 'h'}}" class="blk h h{{item.level}}">
+          <template is="segs" data="{{segs: item.segs}}" />
+        </view>
+        <view wx:elif="{{item.t === 'p'}}" class="blk p">
+          <template is="segs" data="{{segs: item.segs}}" />
+        </view>
+        <view wx:elif="{{item.t === 'li'}}" class="blk li">
+          <template is="segs" data="{{segs: item.segs}}" />
+        </view>
+        <view wx:elif="{{item.t === 'quote'}}" class="blk quote">
+          <template is="segs" data="{{segs: item.segs}}" />
+        </view>
+        <view wx:elif="{{item.t === 'code'}}" class="blk code">
+          <text selectable>{{item.text}}</text>
+        </view>
+        <view wx:elif="{{item.t === 'cap'}}" class="blk cap">{{item.text}}</view>
+        <view wx:elif="{{item.t === 'sep'}}" class="blk sep"></view>
+        <image
+          wx:elif="{{item.t === 'img'}}"
+          class="blk img"
+          src="{{item.src}}"
+          mode="widthFix"
+          lazy-load
+          data-src="{{item.src}}"
+          bindtap="previewImg" />
+      </block>
+
+      <view class="tail">— 到底了 —</view>
+      <view class="tailsub">{{doc.url}}</view>
+    </view>
+  </block>
+
+  <view class="bottom" style="padding-bottom:{{safeBottom}}px">
+    <view class="bbtn" bindtap="toggleStar">
+      <text class="bi">{{bookmarked ? '★' : '☆'}}</text>
+      <text class="bl">收藏</text>
+    </view>
+    <view class="bbtn" bindtap="toggleMode">
+      <text class="bi">Aa</text>
+      <text class="bl">{{mode === 'reader' ? '阅读' : '原文'}}</text>
+    </view>
+    <view class="bbtn" bindtap="openLinks">
+      <text class="bi">☰</text>
+      <text class="bl">链接</text>
+    </view>
+    <view class="bbtn" bindtap="goSettings">
+      <text class="bi">⚙</text>
+      <text class="bl">设置</text>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{sheet}}" bindtap="closeSheet" catchtap="closeSheet"></view>
+
+  <view class="sheet" wx:if="{{sheet === 'menu'}}" catchtap="stop">
+    <view class="sheet-title">页面选项</view>
+    <view class="srow" bindtap="toggleMode">
+      <text>阅读模式</text><text class="sv">{{mode === 'reader' ? '已开启' : '已关闭'}}</text>
+    </view>
+    <view class="srow" bindtap="pickUA">
+      <text>User-Agent</text><text class="sv">{{uaName}}</text>
+    </view>
+    <view class="srow" bindtap="pickEngine">
+      <text>搜索引擎</text><text class="sv">{{engineName}}</text>
+    </view>
+    <view class="srow" bindtap="openDirect">
+      <text>内核直连（web-view）</text><text class="sv">需业务域名</text>
+    </view>
+    <view class="srow" bindtap="toggleTheme">
+      <text>深色模式</text><text class="sv">{{dark ? '开' : '关'}}</text>
+    </view>
+    <view class="srow" bindtap="copyUrl"><text>复制当前链接</text><text class="sv">⧉</text></view>
+    <view class="srow" bindtap="reload"><text>重新加载</text><text class="sv">↻</text></view>
+  </view>
+
+  <view class="sheet" wx:if="{{sheet === 'links'}}" catchtap="stop">
+    <view class="sheet-title">本页链接 · {{links.length}}</view>
+    <scroll-view scroll-y class="linklist">
+      <view class="lrow" wx:for="{{links}}" wx:key="href" data-href="{{item.href}}" bindtap="onLinkTap">
+        <view class="lt">{{item.text}}</view>
+        <view class="lh">{{item.href}}</view>
+      </view>
+      <view class="empty" wx:if="{{!links.length}}">本页没有可跳转的链接</view>
+    </scroll-view>
+  </view>
+</view>

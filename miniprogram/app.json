@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/browse/browse",
+    "pages/list/list",
+    "pages/settings/settings",
+    "pages/webview/webview"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#0f1012",
+    "backgroundTextStyle": "light",
+    "navigationBarTitleText": "小浏览器",
+    "navigationBarBackgroundColor": "#15161a",
+    "navigationBarTextStyle": "white"
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

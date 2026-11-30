@@ -1,0 +1,3 @@
+<!-- 仅当小程序为非个人主体、且该域名已在小程序后台配置为「业务域名」时可用 -->
+<web-view wx:if="{{url}}" src="{{url}}" />
+<view wx:else class="empty">缺少网址</view>

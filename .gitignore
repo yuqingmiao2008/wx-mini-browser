@@ -1,0 +1,8 @@
+node_modules/
+server.log
+server.pid
+*.key
+*.pem
+.DS_Store
+preview.jpg
+*.log

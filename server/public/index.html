@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<title>小浏览器</title>
+<style>
+  :root{
+    --bg:#0f1012; --fg:#e8e9ec; --dim:#9aa0a6; --line:#26282d; --card:#17181b;
+    --accent:#3b82f6; --accent-dim:#1e3a66; --bar:#15161a; --ok:#22c55e;
+  }
+  body.light{ --bg:#f7f8fa; --fg:#16181d; --dim:#6b7280; --line:#e5e7eb; --card:#fff;
+    --accent:#1d6fe8; --accent-dim:#e3edff; --bar:#fff; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    font-size:17px;line-height:1.72;overscroll-behavior:none}
+  a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .top{position:sticky;top:0;z-index:30;background:var(--bar);border-bottom:1px solid var(--line);
+    padding:8px 10px calc(8px + env(safe-area-inset-top)) 10px;padding-top:calc(8px + env(safe-area-inset-top))}
+  .row{display:flex;align-items:center;gap:8px}
+  .btn{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    color:var(--fg);background:transparent;border:0;font-size:17px;cursor:pointer}
+  .btn:active{background:var(--card)}
+  .btn[disabled]{opacity:.3}
+  .addr{flex:1 1 auto;display:flex;align-items:center;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:0 10px;height:38px;min-width:0}
+  .addr input{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font-size:14px;min-width:0}
+  .addr .go{color:var(--accent);font-size:13px;padding:0 2px;font-weight:600}
+  .tabs{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;max-width:160px;padding:5px 10px;border-radius:9px;background:var(--card);
+    border:1px solid var(--line);font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+  .tab.on{color:var(--fg);border-color:var(--accent-dim);background:var(--accent-dim)}
+  .tab .x{opacity:.6}
+  main{max-width:720px;margin:0 auto;padding:18px 16px 120px;min-height:60vh}
+  h1.title{font-size:22px;line-height:1.35;margin:0 0 8px;font-weight:700}
+  .meta{color:var(--dim);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .meta .site{color:var(--accent)}
+  .blk{margin:0 0 18px}
+  .blk.h{font-size:19px;font-weight:700;margin:26px 0 12px;line-height:1.4}
+  .blk.quote{border-left:3px solid var(--accent-dim);padding:2px 0 2px 12px;color:var(--dim)}
+  .blk.li{position:relative;padding-left:18px;margin-bottom:10px}
+  .blk.li:before{content:"";position:absolute;left:4px;top:12px;width:6px;height:6px;border-radius:50%;
+    background:var(--accent)}
+  .blk.code{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;
+    font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre-wrap;overflow-x:auto;line-height:1.6}
+  .blk.cap{font-size:13px;color:var(--dim);margin-top:-10px}
+  .blk.sep{height:1px;background:var(--line);margin:26px 0}
+  .blk img{max-width:100%;border-radius:10px;display:block;margin:0 auto;background:var(--card)}
+  .blk .lnk{color:var(--accent)}
+  .hero{text-align:center;padding:46px 10px 20px}
+  .hero .logo{font-size:34px;font-weight:800;letter-spacing:2px;margin-bottom:6px}
+  .hero .sub{color:var(--dim);font-size:13px;margin-bottom:22px}
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .quick a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 8px;
+    text-align:center;font-size:13px;color:var(--fg)}
+  .quick a span{display:block;font-size:19px;margin-bottom:4px}
+  .hint{color:var(--dim);font-size:12px;text-align:center;margin-top:26px;line-height:1.8}
+  .bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);
+    border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bottom .btn{flex:1;height:auto;flex-direction:column;gap:2px;font-size:10px;color:var(--dim);padding:6px 0}
+  .bottom .btn b{font-size:17px;font-weight:400;color:var(--fg)}
+  .sheet{position:fixed;inset:0;z-index:50;display:none}
+  .sheet.on{display:block}
+  .sheet .mask{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+  .sheet .panel{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:16px 16px 0 0;
+    padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto;
+    border-top:1px solid var(--line)}
+  .sheet h3{margin:4px 0 12px;font-size:15px;font-weight:600}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .seg button{flex:1;min-width:64px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card);color:var(--dim);font-size:13px}
+  .seg button.on{border-color:var(--accent);color:var(--accent)}
+  .sheet textarea{width:100%;min-height:90px;background:var(--card);color:var(--fg);border:1px solid var(--line);
+    border-radius:10px;padding:10px;font-size:12px;font-family:ui-monospace,monospace;outline:0;resize:vertical}
+  .sheet label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);
+    padding:10px 0;border-bottom:1px solid var(--line)}
+  .sheet .actions{display:flex;gap:8px;margin-top:14px}
+  .sheet .actions button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--fg);font-size:14px}
+  .sheet .actions .primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .list .item{display:flex;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .list .item .t{flex:1;min-width:0}
+  .list .item .t b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list .item .t small{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .list .empty{color:var(--dim);text-align:center;padding:30px 0;font-size:13px}
+  .stat{color:var(--dim);font-size:11px;text-align:center;padding:6px 0 0}
+  .toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#000c;color:#fff;
+    font-size:12px;padding:8px 14px;border-radius:20px;z-index:80;display:none}
+  .spinner{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;
+    animation:sp .7s linear infinite;margin:40px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row">
+    <button class="btn" id="back" title="后退">‹</button>
+    <button class="btn" id="fwd" title="前进">›</button>
+    <div class="addr">
+      <input id="url" placeholder="搜索或输入网址" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <span class="go" id="go">前往</span>
+    </div>
+    <button class="btn" id="menu" title="菜单">⋯</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<main id="main"></main>
+
+<div class="bottom">
+  <button class="btn" id="bHome"><b>⌂</b>主页</button>
+  <button class="btn" id="bStar"><b>☆</b>收藏</button>
+  <button class="btn" id="bList"><b>☰</b>记录</button>
+  <button class="btn" id="bSet"><b>⚙</b>设置</button>
+</div>
+
+<div class="sheet" id="sheet"><div class="mask"></div><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const S = Object.assign({
+  mode: 'reader', ua: 'desktop', engine: 'baidu', dark: true,
+  abp: '', scripts: '',
+}, LS.get('mp.settings', {}));
+const ENGINES = { baidu:'百度', bing:'Bing', sogou:'搜狗', so360:'360', google:'Google', ddg:'DuckDuckGo' };
+const UAS = { desktop:'桌面 Chrome', mac:'Mac Safari', iphone:'iPhone', android:'Android', wechat:'微信内置', googlebot:'Googlebot' };
+
+let state = { url:'', data:null, loading:false, stack:[], idx:-1, tabs:[], tab:-1, view:'home' };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t.__t); t.__t = setTimeout(() => t.style.display = 'none', 1800); }
+function setDark(on) { S.dark = on; document.body.classList.toggle('light', !on); save(); }
+
+function save() { LS.set('mp.settings', S); }
+
+function renderHome() {
+  state.view = 'home';
+  $('url').value = '';
+  $('tabs').innerHTML = '';
+  const recent = LS.get('mp.history', []).slice(0, 3);
+  $('main').innerHTML = `<div class="hero">
+      <div class="logo">小浏览器</div>
+      <div class="sub">网页秒开 · 阅读模式 · 无广告 · 免安装</div>
+      <div class="quick">
+        <a data-u="https://www.baidu.com/"><span>🔍</span>百度</a>
+        <a data-u="https://weixin.sogou.com/"><span>📰</span>微信热文</a>
+        <a data-u="https://news.ycombinator.com/"><span>💻</span>HN</a>
+        <a data-u="https://www.zhihu.com/"><span>💡</span>知乎</a>
+        <a data-u="https://github.com/trending"><span>🐙</span>GitHub 榜</a>
+        <a data-u="https://www.ithome.com/"><span>📱</span>IT之家</a>
+      </div>
+      ${recent.length ? '<h3 style="font-size:14px;color:var(--dim);text-align:left">最近</h3>' : ''}
+      <div class="list" id="recent"></div>
+      <div class="hint">服务端渲染 · 不走 web-view<br>任意网站 · 收藏 · 历史 · 深色模式</div>
+    </div>`;
+  const box = $('recent');
+  recent.forEach((h) => {
+    const a = document.createElement('div');
+    a.className = 'item';
+    a.innerHTML = `<div class="t"><b>${esc(h.title)}</b><small>${esc(h.url)}</small></div>`;
+    a.onclick = () => navigate(h.url);
+    box.appendChild(a);
+  });
+  document.querySelectorAll('.quick a').forEach((a) => { a.onclick = () => navigate(a.dataset.u); });
+  $('back').disabled = state.idx <= 0;
+  $('fwd').disabled = state.idx >= state.stack.length - 1;
+}
+
+function renderLoading(u) {
+  state.view = 'page';
+  $('url').value = u;
+  $('main').innerHTML = '<div class="spinner"></div>';
+}
+
+function blockHtml(b, i) {
+  const segs = (arr) => arr.map((s) => s.href
+    ? `<span class="lnk" data-h="${esc(s.href)}">${esc(s.x)}</span>` : esc(s.x)).join('');
+  if (b.t === 'h') return `<div class="blk h" data-level="${b.level}">${segs(b.segs || [])}</div>`;
+  if (b.t === 'p') return `<p class="blk">${segs(b.segs || [])}</p>`;
+  if (b.t === 'li') return `<div class="blk li">${segs(b.segs || [])}</div>`;
+  if (b.t === 'quote') return `<blockquote class="blk quote">${segs(b.segs || [])}</blockquote>`;
+  if (b.t === 'code') return `<pre class="blk code">${esc(b.text)}</pre>`;
+  if (b.t === 'cap') return `<div class="blk cap">${esc(b.text)}</div>`;
+  if (b.t === 'sep') return '<div class="blk sep"></div>';
+  if (b.t === 'img') return `<div class="blk"><img loading="lazy" src="${esc(b.src)}" alt="${esc(b.alt)}"></div>`;
+  return '';
+}
+
+function renderPage(d) {
+  state.view = 'page';
+  const host = (() => { try { return new URL(d.url).hostname; } catch (e) { return d.siteName || ''; } })();
+  $('url').value = d.url;
+  $('main').innerHTML = `<h1 class="title">${esc(d.title)}</h1>
+    <div class="meta"><span class="site">${esc(host)}</span><span>${d.stats.minutes} 分钟</span>
+    <span>${d.stats.chars} 字</span><span>${d.mode === 'reader' ? '阅读模式' : '原文模式'}</span>
+    ${d.mode === 'raw' ? '<span style="color:#eab308">建议切换阅读模式</span>' : ''}</div>
+    ${d.blocks.map(blockHtml).join('')}
+    <div class="stat">抓取 ${d.page.bytes} B / ${d.page.elapsed}ms · 过滤 ${d.filter.abp ? d.filter.abp.removed + d.filter.abp.hidden : 0} 项 · 渲染 ${d.cost}ms</div>`;
+  bindLinks();
+  document.title = d.title || '小浏览器';
+  addHistory(d);
+  $('back').disabled = state.idx <= 0;
+  $('fwd').disabled = state.idx >= state.stack.length - 1;
+  window.scrollTo(0, 0);
+}
+
+function bindLinks() {
+  document.querySelectorAll('[data-h]').forEach((el) => {
+    el.onclick = (e) => { e.stopPropagation(); navigate(el.dataset.h); };
+  });
+}
+
+function addHistory(d) {
+  const list = LS.get('mp.history', []).filter((x) => x.url !== d.url);
+  list.unshift({ url: d.url, title: d.title, ts: Date.now() });
+  LS.set('mp.history', list.slice(0, 200));
+}
+
+async function navigate(input, opts) {
+  const o = opts || {};
+  if (!input || !input.trim()) return;
+  const u = input.trim();
+  state.loading = true;
+  renderLoading(u);
+  const t0 = Date.now();
+  try {
+    const res = await fetch('/api/browse', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: u, mode: S.mode, ua: S.ua, engine: S.engine, abpText: S.abp, scripts: S.scripts.split(/^\/\/ ==UserScript==$\n?/m).filter(Boolean) }),
+    });
+    const d = await res.json();
+    state.loading = false;
+    if (!d.ok) { renderError(d.error || '打开失败', u); return; }
+    if (!o.replace) {
+      state.stack = state.stack.slice(0, state.idx + 1);
+      state.stack.push({ url: d.url, title: d.title });
+      state.idx = state.stack.length - 1;
+    } else {
+      state.stack[state.idx] = { url: d.url, title: d.title };
+    }
+    state.data = d;
+    state.url = d.url;
+    syncTabs(d.title, d.url);
+    renderPage(d);
+    if (!d.searched) history.replaceState(null, '', '?u=' + encodeURIComponent(d.url));
+  } catch (e) {
+    state.loading = false;
+    renderError(e.message || '网络错误', u);
+  }
+}
+
+function renderError(msg, u) {
+  $('main').innerHTML = `<div class="hero"><div class="logo">😵</div>
+    <div class="sub">${esc(msg)}</div>
+    <div class="hint" style="margin-top:10px">${esc(u)}<br><br>试试切换「桌面 UA」或改用「原文模式」</div></div>`;
+}
+
+function syncTabs(title, url) {
+  if (!state.tabs.length) state.tabs = [{ title: '主页', url: '' }], state.tab = 0;
+  state.tabs[state.tab] = { title: title || url || '主页', url: url || '' };
+  const el = $('tabs');
+  el.innerHTML = '';
+  state.tabs.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'tab' + (i === state.tab ? ' on' : '');
+    div.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis">${esc(t.title).slice(0, 26)}</span>`;
+    div.onclick = () => { state.tab = i; if (!t.url) renderHome(); else navigate(t.url); };
+    el.appendChild(div);
+  });
+  const add = document.createElement('div');
+  add.className = 'tab';
+  add.textContent = '＋';
+  add.onclick = () => {
+    state.tabs.push({ title: '新标签', url: '' });
+    state.tab = state.tabs.length - 1;
+    syncTabs('新标签', '');
+    renderHome();
+    $('url').focus();
+  };
+  el.appendChild(add);
+}
+
+$('go').onclick = () => navigate($('url').value);
+$('url').onkeydown = (e) => { if (e.key === 'Enter') { $('url').blur(); navigate($('url').value); } };
+$('back').onclick = () => { if (state.idx > 0) { state.idx--; const t = state.stack[state.idx]; navigate(t.url, { replace: true }); } };
+$('fwd').onclick = () => { if (state.idx < state.stack.length - 1) { state.idx++; navigate(state.stack[state.idx].url, { replace: true }); } };
+$('bHome').onclick = renderHome;
+
+function openSheet(html) { $('panel').innerHTML = html; $('sheet').classList.add('on'); }
+function closeSheet() { $('sheet').classList.remove('on'); }
+$('sheet').querySelector('.mask').onclick = closeSheet;
+
+$('bStar').onclick = () => {
+  if (!state.data) return toast('先打开一个网页');
+  const list = LS.get('mp.bookmarks', []);
+  const i = list.findIndex((x) => x.url === state.data.url);
+  if (i >= 0) { list.splice(i, 1); toast('已取消收藏'); } else { list.unshift({ url: state.data.url, title: state.data.title, ts: Date.now() }); toast('已收藏'); }
+  LS.set('mp.bookmarks', list);
+};
+
+$('bList').onclick = () => {
+  const bm = LS.get('mp.bookmarks', []), hs = LS.get('mp.history', []);
+  const item = (x, del) => `<div class="item"><div class="t" data-u="${esc(x.url)}"><b>${esc(x.title)}</b><small>${esc(x.url)}</small></div>
+    <button class="btn" data-del="${esc(x.url)}" style="color:#ef4444">✕</button></div>`;
+  openSheet(`<h3>书签</h3><div class="list">${bm.length ? bm.map((x) => item(x, true)).join('') : '<div class="empty">还没有收藏</div>'}</div>
+    <h3 style="margin-top:20px">历史记录</h3><div class="list">${hs.length ? hs.slice(0, 60).map((x) => item(x, true)).join('') : '<div class="empty">还没有记录</div>'}</div>
+    <div class="actions"><button onclick="clearAll()">清空历史</button><button class="primary" onclick="closeSheet()">完成</button></div>`);
+  $('panel').querySelectorAll('[data-u]').forEach((el) => {
+    el.onclick = () => { closeSheet(); navigate(el.dataset.u); };
+  });
+  $('panel').querySelectorAll('[data-del]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const u = btn.dataset.del;
+      LS.set('mp.bookmarks', LS.get('mp.bookmarks', []).filter((x) => x.url !== u));
+      LS.set('mp.history', LS.get('mp.history', []).filter((x) => x.url !== u));
+      $('bList').onclick();
+    };
+  });
+};
+function clearAll() { LS.set('mp.history', []); toast('历史已清空'); closeSheet(); }
+function closeSheet() { $('sheet').classList.remove('on'); }
+
+$('menu').onclick = () => {
+  const seg = (name, map, cur) => Object.entries(map).map(([k, v]) =>
+    `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${v}</button>`).join('');
+  openSheet(`<h3>显示</h3>
+    <div class="seg" id="segMode">
+      <button data-k="reader" class="${S.mode === 'reader' ? 'on' : ''}">阅读模式</button>
+      <button data-k="raw" class="${S.mode === 'raw' ? 'on' : ''}">原文模式</button>
+    </div>
+    <h3>User-Agent</h3><div class="seg" id="segUA">${seg('ua', UAS, S.ua)}</div>
+    <h3>搜索引擎</h3><div class="seg" id="segEngine">${seg('engine', ENGINES, S.engine)}</div>
+    <label>深色模式 <input type="checkbox" id="darkToggle" ${S.dark ? 'checked' : ''}></label>
+    <div class="actions"><button onclick="closeSheet()">取消</button><button class="primary" id="apply">刷新页面</button></div>`);
+  $('segMode').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.mode = b.dataset.k; save(); } };
+  $('segUA').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.ua = b.dataset.k; save(); } };
+  $('segEngine').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.engine = b.dataset.k; save(); } };
+  $('darkToggle').onchange = (e) => setDark(e.target.checked);
+  $('apply').onclick = () => { closeSheet(); if (state.url) navigate(state.url, { replace: true }); };
+};
+
+$('bSet').onclick = () => {
+  openSheet(`<h3>广告过滤（Adblock Plus 规则）</h3>
+    <textarea id="abpBox" placeholder="每行一条，例如：
+||doubleclick.net^
+example.com##.ad-banner">${esc(S.abp)}</textarea>
+    <h3 style="margin-top:16px">油猴脚本（服务端 GM 子集，可多条）</h3>
+    <textarea id="jsBox" style="min-height:120px" placeholder="// 例：document.querySelectorAll('.paywall').forEach(e => e.remove())">${esc(S.scripts)}</textarea>
+    <div class="actions"><button onclick="closeSheet()">取消</button><button class="primary" id="saveSet">保存并刷新</button></div>`);
+  $('saveSet').onclick = () => {
+    S.abp = $('abpBox').value; S.scripts = $('jsBox').value; save(); closeSheet();
+    toast('已保存'); if (state.url) navigate(state.url, { replace: true });
+  };
+};
+
+// 启动
+document.body.classList.toggle('light', !S.dark);
+const qs = new URLSearchParams(location.search);
+if (qs.get('u')) { navigate(qs.get('u')); } else { renderHome(); syncTabs(); }
+</script>
+</body>
+</html>
